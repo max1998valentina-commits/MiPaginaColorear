@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foto a Dibujo para Colorear - IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loader { border-top-color: #3498db; -webkit-animation: spinner 1.5s linear infinite; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+
+    <div class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-gray-900">Convierte Fotos en Páginas para Colorear</h1>
+            <p class="mt-4 text-lg text-gray-600">Sube cualquier foto y nuestra IA generará un contorno perfecto para que lo imprimas y colorees.</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div id="drop-area" class="border-4 border-dashed border-gray-300 rounded-lg p-10 text-center hover:border-blue-500 transition cursor-pointer relative">
+                <input type="file" id="file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <p class="mt-4 text-gray-600 font-medium">Arrastra tu foto aquí o haz clic para subirla</p>
+                <p class="mt-1 text-sm text-gray-500">PNG, JPG, JPEG hasta 5MB</p>
+            </div>
+
+            <div id="loading" class="hidden text-center mt-8">
+                <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mx-auto mb-4"></div>
+                <p class="text-blue-600 font-semibold">Procesando con IA... Por favor espera.</p>
+            </div>
+
+            <div id="result-area" class="hidden mt-8 text-center border-t pt-8">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">¡Tu página para colorear está lista!</h3>
+                <img id="result-image" src="" alt="Resultado" class="mx-auto max-w-full h-auto rounded shadow-md border mb-4">
+                <a id="download-btn" href="#" download="colorear.png" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
+                    Descargar Imagen
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const loading = document.getElementById('loading');
+        const resultArea = document.getElementById('result-area');
+        const resultImage = document.getElementById('result-image');
+        const downloadBtn = document.getElementById('download-btn');
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Ocultar resultados anteriores y mostrar loader
+            resultArea.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                // Enviar la imagen al backend local (o tu servidor en la nube)
+                const response = await fetch('http://127.0.0.1:8000/convertir', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error("Error en el servidor");
+
+                const blob = await response.blob();
+                const imageUrl = URL.createObjectURL(blob);
+
+                // Mostrar el resultado
+                resultImage.src = imageUrl;
+                downloadBtn.href = imageUrl;
+                loading.classList.add('hidden');
+                resultArea.classList.remove('hidden');
+            } catch (error) {
+                alert("Hubo un error al procesar la imagen.");
+                loading.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
